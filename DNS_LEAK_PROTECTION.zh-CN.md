@@ -1,6 +1,6 @@
 # 防 DNS 泄露快速操作手册
 
-只按下面步骤操作即可。OpenClash 使用 `.module`，ClashMi 使用 `.js`，不要混用。
+只按下面步骤操作即可。OpenClash 使用 `.module`，ClashMi 与 Clash Verge 共用 `.js`（Clash Verge 里它只管 DNS，TUN 在界面里开），不要混用。
 
 ## 一、OpenClash
 
@@ -96,7 +96,50 @@ https://raw.githubusercontent.com/ironstraight/fenliuguize/main/ClashMiDnsGuard.
 
 断开 ClashMi，编辑目标订阅，将 **核心覆写** 改回 **内置-覆写** 或原来的选项，保存后重新连接。
 
-## 三、策略组默认出口与 Windows 补充
+## 三、Clash Verge
+
+脚本地址（与 ClashMi 共用同一个文件）：
+
+```text
+https://raw.githubusercontent.com/ironstraight/fenliuguize/main/ClashMiDnsGuard.js
+```
+
+这个脚本在 Clash Verge 里只管 DNS。Clash Verge 会接管 TUN 相关设置，脚本里写的 TUN 开关、堆栈、路由、DNS 劫持不会生效——这是正常的，TUN 必须在界面里开（见下面“开启 TUN”）。
+
+### 添加脚本
+
+1. 先导入正常的 Clash/Mihomo 订阅，并确认它可以联网。
+2. 进入 **订阅** 页，点击 **全局扩展脚本**，点 **编辑**。
+3. 打开上面的脚本地址，把全部内容复制、粘贴进去，保存。（脚本本身不能联网，Verge 里只能粘贴，不能填链接。）
+4. 回到 **订阅** 页，确认当前订阅仍是启用状态。
+
+### 开启 TUN
+
+1. 进入 **设置**，找到 **服务模式**（Windows 上先装服务）：如果显示未安装，点安装并按提示通过管理员确认；装好后启用服务模式。也可以不装服务，直接以管理员身份运行 Clash Verge Rev。
+   - macOS / Linux 上没有服务模式这一步，按系统提示授权即可。
+2. 在 **设置** 里打开 **虚拟网卡模式（TUN）** 开关。
+3. 堆栈（system / gvisor / mixed）保持界面默认值，遇到兼容问题再换。
+4. 首次开 TUN 时系统防火墙可能弹窗，放行内核 `verge-mihomo`。
+5. 重启一次内核，确认 TUN 开关仍是打开状态。
+
+注意：
+
+- 不要开设置里的 **DNS 覆写**：开了它会替换脚本写好的 DNS（包括 nameserver-policy），防泄露配置就失效了。
+- 脚本保存后如果提示 TUN 相关字段被应用接管，那是正常的，说明 TUN 按上面步骤在界面里开。
+
+### 检查是否成功
+
+1. 关闭系统“私人 DNS”和浏览器“安全 DNS”，打开 [BrowserLeaks DNS](https://browserleaks.com/dns) 测试，结果中不应出现本地运营商 DNS。
+2. 在 Clash Verge 的 **连接** 页打开一个境外网站，确认流量走了代理组、不是直连。
+3. 如果 BrowserLeaks 仍看到本地运营商 DNS，先确认服务模式已安装并运行、TUN 开关是开的，再确认设置里的 DNS 覆写是关的。
+
+### Clash Verge 回退
+
+1. 在 **订阅** 页打开 **全局扩展脚本**，把内容清空保存（或删掉该脚本）。
+2. 在 **设置** 里关闭 **虚拟网卡模式（TUN）**。
+3. 重启 Clash Verge Rev。
+
+## 四、策略组默认出口与 Windows 补充
 
 ### 策略组默认出口
 
@@ -117,7 +160,7 @@ https://raw.githubusercontent.com/ironstraight/fenliuguize/main/ClashMiDnsGuard.
 
 微软商店是 UWP 应用，只开系统代理不够，必须满足以下任一条件：
 
-- **TUN 已启用并真正生效**：按第二节第 8 步开启 TUN 后，重新打开微软商店，能打开即生效。只看运行配置里有 `strict-route`/`dns-hijack` 不等于 TUN 已生效（驱动或服务没起来时参数也在）。
+- **TUN 已启用并真正生效**：按第二节第 8 步（ClashMi）或第三节（Clash Verge）开启 TUN 后，重新打开微软商店，能打开即生效。只看运行配置里有 `strict-route`/`dns-hijack` 不等于 TUN 已生效（驱动或服务没起来时参数也在）。
 - 或者给商店加回环豁免（管理员 PowerShell）：
 
 ```powershell
@@ -126,9 +169,11 @@ CheckNetIsolation.exe LoopbackExempt -a -n="Microsoft.WindowsStore_8wekyb3d8bbwe
 
 加完用 `CheckNetIsolation.exe LoopbackExempt -s` 确认已列出，再重开商店。
 
-## 四、最常见的两个问题
+## 五、最常见的问题
 
 - OpenClash 模块已添加但不生效：检查 `Config File` 是否选中了当前配置、模块卡片开关是否打开，并重启 OpenClash。
 - 启用后无法联网：先按对应的“回退”步骤恢复；OpenClash 再到 **运行日志 -> 生成日志** 获取调试日志，不要继续盲目修改其他 DNS 选项。
+- Clash Verge 脚本保存后提示 TUN 字段被应用接管：正常，TUN 只能在界面里开，脚本只负责 DNS；按第三节把服务模式和虚拟网卡模式打开。
+- Clash Verge 开了 TUN 还是看到本地 DNS：先确认服务模式已安装并运行、TUN 开关是开的，再确认设置里的 DNS 覆写是关的。
 
-参考：[OpenClash 官方用户指南](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/SKILL.md)、[OpenClash 覆写模块操作说明](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/16-overwrite-module-format.md)、[ClashMi 官方 FAQ](https://github.com/KaringX/clashmi-docu/blob/main/guide/faq.md)。
+参考：[OpenClash 官方用户指南](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/SKILL.md)、[OpenClash 覆写模块操作说明](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/16-overwrite-module-format.md)、[ClashMi 官方 FAQ](https://github.com/KaringX/clashmi-docu/blob/main/guide/faq.md)、[Clash Verge Rev 官方文档](https://clash-verge-rev.github.io/)。
