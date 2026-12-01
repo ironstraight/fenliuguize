@@ -8,6 +8,8 @@ DOMAIN-SUFFIX,yt.be
 # 承载所有视频和音频流 (HLS/DASH)
 # 这是最主要的数据流量
 DOMAIN-SUFFIX,googlevideo.com
+DOMAIN-SUFFIX,gvt1.com
+DOMAIN-SUFFIX,gvt2.com
 DOMAIN-SUFFIX,youtube-audio.l.google.com
 DOMAIN-SUFFIX,youtube-video.l.google.com
 
