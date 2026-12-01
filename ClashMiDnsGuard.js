@@ -19,7 +19,7 @@ function main(config) {
   var fakeIpFilter = [
     "+.lan", "+.local", "+.localdomain", "+.localhost", "+.home.arpa",
     "+.arpa", "+.invalid", "+.test", "+.example", "localhost",
-    "time.*.com", "time.*.gov", "time.*.edu.cn", "+.pool.ntp.org",
+    "time.*.com", "time.*.gov", "time.*.edu.cn", "ntp.*.com", "+.pool.ntp.org",
     "+.ntp.org.cn", "stun.*.*", "stun.*.*.*", "stun.*.*.*.*",
     "+.stun.playstation.net", "+.stun.twilio.com", "+.turn.twilio.com",
     "+.srv.nintendo.net", "+.cdn.nintendo.net", "xbox.*.microsoft.com",
@@ -39,12 +39,28 @@ function main(config) {
     });
   }
 
+  // Merge nameserver-policy instead of replacing it: the subscription base
+  // pins AI/YouTube/TikTok domains to foreign DoH; keep those entries and
+  // only (re)set the geosite entry to domestic DoH.
+  var policy = {};
+  if (existingDns["nameserver-policy"] &&
+      typeof existingDns["nameserver-policy"] === "object" &&
+      !Array.isArray(existingDns["nameserver-policy"])) {
+    Object.keys(existingDns["nameserver-policy"]).forEach(function (key) {
+      policy[key] = existingDns["nameserver-policy"][key];
+    });
+  }
+  policy["geosite:cn,private,apple,microsoft"] = domestic;
+
   config.ipv6 = false;
   config.dns = Object.assign({}, existingDns, {
     enable: true,
     listen: "127.0.0.1:1053",
     ipv6: false,
     "prefer-h3": false,
+    "cache-algorithm": "arc",
+    "use-hosts": true,
+    "use-system-hosts": true,
     "respect-rules": false,
     "enhanced-mode": "fake-ip",
     "fake-ip-range": "198.18.0.1/16",
@@ -52,9 +68,7 @@ function main(config) {
     "fake-ip-filter": fakeIpFilter,
     "default-nameserver": ["223.5.5.5", "119.29.29.29"],
     nameserver: foreign,
-    "nameserver-policy": {
-      "geosite:cn,private,apple,microsoft": domestic
-    },
+    "nameserver-policy": policy,
     "proxy-server-nameserver": domestic
   });
 

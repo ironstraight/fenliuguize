@@ -104,7 +104,7 @@ https://raw.githubusercontent.com/ironstraight/fenliuguize/main/ClashMiDnsGuard.
 https://raw.githubusercontent.com/ironstraight/fenliuguize/main/ClashMiDnsGuard.js
 ```
 
-这个脚本在 Clash Verge 里只管 DNS。Clash Verge 会接管 TUN 相关设置，脚本里写的 TUN 开关、堆栈、路由、DNS 劫持不会生效——这是正常的，TUN 必须在界面里开（见下面“开启 TUN”）。
+这个脚本在 Clash Verge 里只管 DNS。Clash Verge 会接管 TUN 相关设置，脚本里写的 TUN 开关、堆栈、路由、DNS 劫持、IPv6 不会生效——这是正常的，TUN 必须在界面里开（见下面“开启 TUN”）。
 
 ### 添加脚本
 
@@ -117,21 +117,24 @@ https://raw.githubusercontent.com/ironstraight/fenliuguize/main/ClashMiDnsGuard.
 
 1. 进入 **设置**，找到 **服务模式**（Windows 上先装服务）：如果显示未安装，点安装并按提示通过管理员确认；装好后启用服务模式。也可以不装服务，直接以管理员身份运行 Clash Verge Rev。
    - macOS / Linux 上没有服务模式这一步，按系统提示授权即可。
-2. 在 **设置** 里打开 **虚拟网卡模式（TUN）** 开关。
-3. 堆栈（system / gvisor / mixed）保持界面默认值，遇到兼容问题再换。
+2. 在 **设置** 里打开 **虚拟网卡模式（TUN）** 开关，再点开 **TUN 设置**，确认三项：
+   - **DNS 劫持** 里有 `any:53` 和 `tcp://any:53`（没有就加上；没有它，写死 DNS 的应用会绕过核心直连）。
+   - **严格路由（strict-route）** 打开（防多网卡环境下流量走旁路）。
+   - 堆栈（system / gvisor / mixed）保持界面默认值，遇到兼容问题再换。
+3. 在 **设置** 里把 **IPv6** 关掉（脚本写了也不生效，Verge 自己管；不关它，IPv6 流量可能绕过隧道直连）。
 4. 首次开 TUN 时系统防火墙可能弹窗，放行内核 `verge-mihomo`。
 5. 重启一次内核，确认 TUN 开关仍是打开状态。
 
 注意：
 
 - 不要开设置里的 **DNS 覆写**：开了它会替换脚本写好的 DNS（包括 nameserver-policy），防泄露配置就失效了。
-- 脚本保存后如果提示 TUN 相关字段被应用接管，那是正常的，说明 TUN 按上面步骤在界面里开。
+- 脚本保存后如果提示 TUN 相关字段被应用接管，那是正常的，说明 TUN 和 IPv6 按上面步骤在界面里开。
 
 ### 检查是否成功
 
 1. 关闭系统“私人 DNS”和浏览器“安全 DNS”，打开 [BrowserLeaks DNS](https://browserleaks.com/dns) 测试，结果中不应出现本地运营商 DNS。
 2. 在 Clash Verge 的 **连接** 页打开一个境外网站，确认流量走了代理组、不是直连。
-3. 如果 BrowserLeaks 仍看到本地运营商 DNS，先确认服务模式已安装并运行、TUN 开关是开的，再确认设置里的 DNS 覆写是关的。
+3. 如果 BrowserLeaks 仍看到本地运营商 DNS，先确认服务模式已安装并运行、TUN 开关是开的，再确认设置里的 DNS 覆写是关的、TUN 设置里 DNS 劫持已填、IPv6 已关。
 
 ### Clash Verge 回退
 
@@ -174,6 +177,6 @@ CheckNetIsolation.exe LoopbackExempt -a -n="Microsoft.WindowsStore_8wekyb3d8bbwe
 - OpenClash 模块已添加但不生效：检查 `Config File` 是否选中了当前配置、模块卡片开关是否打开，并重启 OpenClash。
 - 启用后无法联网：先按对应的“回退”步骤恢复；OpenClash 再到 **运行日志 -> 生成日志** 获取调试日志，不要继续盲目修改其他 DNS 选项。
 - Clash Verge 脚本保存后提示 TUN 字段被应用接管：正常，TUN 只能在界面里开，脚本只负责 DNS；按第三节把服务模式和虚拟网卡模式打开。
-- Clash Verge 开了 TUN 还是看到本地 DNS：先确认服务模式已安装并运行、TUN 开关是开的，再确认设置里的 DNS 覆写是关的。
+- Clash Verge 开了 TUN 还是看到本地 DNS：先确认服务模式已安装并运行、TUN 开关是开的，再确认设置里的 DNS 覆写是关的、TUN 设置里 DNS 劫持已填、IPv6 已关。
 
 参考：[OpenClash 官方用户指南](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/SKILL.md)、[OpenClash 覆写模块操作说明](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/16-overwrite-module-format.md)、[ClashMi 官方 FAQ](https://github.com/KaringX/clashmi-docu/blob/main/guide/faq.md)、[Clash Verge Rev 官方文档](https://clash-verge-rev.github.io/)。
