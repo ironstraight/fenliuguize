@@ -189,4 +189,33 @@ CheckNetIsolation.exe LoopbackExempt -a -n="Microsoft.WindowsStore_8wekyb3d8bbwe
 - 试用步骤：刷新一次订阅（拿到新脚本）→ 关闭 Tailscale App → 完全断开 ClashMi 再重新连接 → 在策略组里确认出现 `🛜 Tailscale` → 访问一个 `100.x` 地址、`192.168.0.x` 地址或 `机器名.<tailnet>.ts.net`，按日志里的链接授权 → 再访问一次，能通即成功；同时到 Tailscale 后台确认多了一个设备。
 - 回退（立即生效，不用等仓库）：按第二节“ClashMi 回退”，把目标订阅的 **核心覆写** 改回 **内置-覆写**，断开重连即可；仓库侧回退是直接 revert 这次提交。
 
+## 七、Tailscale 通用覆写（ClashMi 与 iOS 官方 Clash 共用，2026-12-09）
+
+脚本（`TailscaleOverride.js`）只注入 Tailscale 节点、策略组和三条规则，不改 DNS、不改 TUN、不改其他分组。ClashMi 与 iOS 官方 Clash 都认 `function main(config)` 这种 JS 覆写格式，所以同一份文件两边都能用，填一次链接就行，不用再手填节点、组和规则。
+
+脚本地址：
+
+```text
+https://raw.githubusercontent.com/ironstraight/fenliuguize/main/TailscaleOverride.js
+```
+
+- 节点名：`tailscale-node`；策略组：`🛜 Tailscale`（单独一组，只含这一个节点）。
+- 三条规则插到所有规则最前面：`DOMAIN-SUFFIX,ts.net`、`IP-CIDR,100.64.0.0/10`、家里内网 `IP-CIDR,192.168.0.0/24`。其他流量、其他分组都不动。重复套用不会重复加。
+- 脚本里不放 Auth Key。首次访问内网地址时，到客户端的日志里找 `login.tailscale.com/a/...` 登录链接，在浏览器里打开授权一次，等约 10 秒再重试；之后身份保存在客户端，不用重复登录。日志级别必须是 `info`，否则看不到这个链接。想免登录才需要 Auth Key，那只能填在自己手机本地的副本里，别提交到仓库。
+
+### ClashMi 用法
+
+ClashMi 上不需要再加这个：`ClashMiDnsGuard.js` 里已有同一份注入，DNS Guard 一个就够了。两边同时套用也不会重复加，只是不必要。
+
+### iOS 官方 Clash 用法
+
+1. 配置中心 > **覆写库**，添加配置链接，粘贴上面的脚本地址，类型选 `js`，保存。
+2. 点目标配置行尾的 ⓘ > **配置覆写 > 覆写脚本**，点一下这个脚本启用。
+3. 回到首页，出站模式选 **Rule**，连接；确认策略组里出现 `🛜 Tailscale`；访问一次 `100.x` 地址按日志里的链接授权，再访问一次，能通即成功。
+4. 订阅更新后覆写会重新套用，节点、组、规则不会被更新冲掉。回退时在覆写脚本里再点一下停用即可。
+
+### 注意：链接方式要求仓库公开
+
+ClashMi 与官方 Clash 都是匿名拉这个链接，仓库设为 private 后链接会返回 404，脚本拉不到。这个脚本本身不含任何密钥，Auth Key 只放手机本地，所以公开仓库并不会泄露密钥。
+
 参考：[OpenClash 官方用户指南](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/SKILL.md)、[OpenClash 覆写模块操作说明](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/16-overwrite-module-format.md)、[ClashMi 官方 FAQ](https://github.com/KaringX/clashmi-docu/blob/main/guide/faq.md)、[Clash Verge Rev 官方文档](https://clash-verge-rev.github.io/)。
