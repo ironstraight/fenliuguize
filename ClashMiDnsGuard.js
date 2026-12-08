@@ -87,5 +87,65 @@ function main(config) {
     "strict-route": true,
     "dns-hijack": ["any:53", "tcp://any:53"]
   };
+
+  // Tailscale trial (2026-12-09): let ClashMi join the Tailnet as a Mihomo
+  // outbound, so one VPN tunnel carries both Clash proxying and Tailnet
+  // access. iOS allows only one Packet Tunnel at a time, so the separate
+  // Tailscale app must stay off while ClashMi is on.
+  // No auth-key is stored here: this repository is public. The node joins
+  // without one — on first Tailnet traffic Mihomo prints a login link in
+  // its log (log-level must be info); open it once in a browser and the
+  // identity is kept in the default state-dir afterwards. The node only
+  // starts when a matching connection arrives, so it stays dormant until
+  // Tailnet traffic is used. accept-routes lets it use subnet routes
+  // advertised in the Tailnet (for example the home router). No exit-node
+  // is set: only Tailnet traffic goes here, internet keeps the old groups.
+  // The node and its group use different names on purpose: a proxy named
+  // exactly like its group breaks Mihomo startup.
+  var tailscaleProxyName = "tailscale-node";
+  var tailscaleGroupName = "🛜 Tailscale";
+  var tailscaleRules = [
+    "DOMAIN-SUFFIX,ts.net," + tailscaleGroupName,
+    "IP-CIDR,100.64.0.0/10," + tailscaleGroupName + ",no-resolve",
+    // Home LAN, confirmed by Ethan 2026-12-09: 192.168.0.x (/24).
+    "IP-CIDR,192.168.0.0/24," + tailscaleGroupName + ",no-resolve"
+  ];
+  if (!Array.isArray(config.proxies)) {
+    config.proxies = [];
+  }
+  if (!Array.isArray(config["proxy-groups"])) {
+    config["proxy-groups"] = [];
+  }
+  if (!Array.isArray(config.rules)) {
+    config.rules = [];
+  }
+  var hasTailscaleProxy = config.proxies.some(function (proxy) {
+    return proxy && proxy.name === tailscaleProxyName;
+  });
+  if (!hasTailscaleProxy) {
+    config.proxies.push({
+      name: tailscaleProxyName,
+      type: "tailscale",
+      udp: true,
+      "accept-routes": true
+    });
+  }
+  var hasTailscaleGroup = config["proxy-groups"].some(function (group) {
+    return group && group.name === tailscaleGroupName;
+  });
+  if (!hasTailscaleGroup) {
+    config["proxy-groups"].push({
+      name: tailscaleGroupName,
+      type: "select",
+      proxies: [tailscaleProxyName]
+    });
+  }
+  // Prepend the Tailnet rules ahead of every existing rule (including the
+  // domestic ruleset that would otherwise send private addresses DIRECT),
+  // removing any older copy first so re-applying the script is a no-op.
+  var keptRules = config.rules.filter(function (rule) {
+    return tailscaleRules.indexOf(rule) === -1;
+  });
+  config.rules.splice.apply(config.rules, [0, config.rules.length].concat(tailscaleRules, keptRules));
   return config;
 }

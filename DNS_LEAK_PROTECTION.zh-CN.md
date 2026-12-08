@@ -179,4 +179,14 @@ CheckNetIsolation.exe LoopbackExempt -a -n="Microsoft.WindowsStore_8wekyb3d8bbwe
 - Clash Verge 脚本保存后提示 TUN 字段被应用接管：正常，TUN 只能在界面里开，脚本只负责 DNS；按第三节把服务模式和虚拟网卡模式打开。
 - Clash Verge 开了 TUN 还是看到本地 DNS：先确认服务模式已安装并运行、TUN 开关是开的，再确认设置里的 DNS 覆写是关的、TUN 设置里 DNS 劫持已填、IPv6 已关。
 
+## 六、Tailscale 试用（ClashMi，2026-12-09）
+
+脚本（`ClashMiDnsGuard.js`）现在还会注入一个 Tailscale 节点和单独的策略组，让一个 VPN 隧道同时走 Clash 分流和 Tailscale 内网。iOS 同一时刻只允许一个 Packet Tunnel，所以试用期间手机上的 Tailscale App 要保持关闭，只开 ClashMi。
+
+- 节点名：`tailscale-node`；策略组：`🛜 Tailscale`（单独一组，只含这一个节点）。
+- 只有 `*.ts.net`、`100.64.0.0/10` 和家里内网 `192.168.0.0/24` 会走这个组，其他流量保持原来的分组不变；不设出口节点，家里网段靠 R3S 发布的子网路由（`accept-routes` 已开，R3S 那边子网路由须已批准）。在外面的 Wi-Fi 上如果那个局域网恰好也是 `192.168.0.x`，访问它本地设备的流量也会先走 Tailscale，这是按家里网段写死带来的取舍。
+- 脚本里不放 Auth Key（仓库是公开的）。首次访问内网地址时，到 ClashMi 的日志里找 `login.tailscale.com/a/...` 登录链接，在浏览器里打开授权一次，等约 10 秒再重试；之后身份保存在客户端，不用重复登录。日志级别必须是 `info`，否则看不到这个链接。
+- 试用步骤：刷新一次订阅（拿到新脚本）→ 关闭 Tailscale App → 完全断开 ClashMi 再重新连接 → 在策略组里确认出现 `🛜 Tailscale` → 访问一个 `100.x` 地址、`192.168.0.x` 地址或 `机器名.<tailnet>.ts.net`，按日志里的链接授权 → 再访问一次，能通即成功；同时到 Tailscale 后台确认多了一个设备。
+- 回退（立即生效，不用等仓库）：按第二节“ClashMi 回退”，把目标订阅的 **核心覆写** 改回 **内置-覆写**，断开重连即可；仓库侧回退是直接 revert 这次提交。
+
 参考：[OpenClash 官方用户指南](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/SKILL.md)、[OpenClash 覆写模块操作说明](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/16-overwrite-module-format.md)、[ClashMi 官方 FAQ](https://github.com/KaringX/clashmi-docu/blob/main/guide/faq.md)、[Clash Verge Rev 官方文档](https://clash-verge-rev.github.io/)。
