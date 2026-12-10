@@ -82,6 +82,7 @@ DOMAIN-SUFFIX,yammer.com
 DOMAIN-SUFFIX,yammerusercontent.com
 DOMAIN-SUFFIX,time.windows.com
 PROCESS-NAME,OneDrive
+PROCESS-NAME,onedriveupdater
 
 # Microsoft Store / Windows Update / Windows connectivity
 DOMAIN-SUFFIX,mp.microsoft.com
