@@ -102,8 +102,8 @@ function main(config) {
   // is set: only Tailnet traffic goes here, internet keeps the old groups.
   // The node and its group use different names on purpose: a proxy named
   // exactly like its group breaks Mihomo startup.
-  var tailscaleProxyName = "tailscale-node";
-  var tailscaleGroupName = "🛜 Tailscale";
+  var tailscaleProxyName = "private-network-node";
+  var tailscaleGroupName = "🛜 Private Network";
   var tailscaleRules = [
     "DOMAIN-SUFFIX,ts.net," + tailscaleGroupName,
     "IP-CIDR,100.64.0.0/10," + tailscaleGroupName + ",no-resolve",
@@ -118,6 +118,25 @@ function main(config) {
   }
   if (!Array.isArray(config.rules)) {
     config.rules = [];
+  }
+  // Rename cleanup (2026-12-14): drop the pre-rename node, group and rules
+  // so existing configs do not keep the old names after a subscription update.
+  var legacyProxyName = "tailscale-node";
+  var legacyGroupName = "🛜 Tailscale";
+  var legacyRules = [
+    "DOMAIN-SUFFIX,ts.net," + legacyGroupName,
+    "IP-CIDR,100.64.0.0/10," + legacyGroupName + ",no-resolve",
+    "IP-CIDR,192.168.0.0/24," + legacyGroupName + ",no-resolve"
+  ];
+  for (var i = config.proxies.length - 1; i >= 0; i--) {
+    if (config.proxies[i] && config.proxies[i].name === legacyProxyName) {
+      config.proxies.splice(i, 1);
+    }
+  }
+  for (var j = config["proxy-groups"].length - 1; j >= 0; j--) {
+    if (config["proxy-groups"][j] && config["proxy-groups"][j].name === legacyGroupName) {
+      config["proxy-groups"].splice(j, 1);
+    }
   }
   var hasTailscaleProxy = config.proxies.some(function (proxy) {
     return proxy && proxy.name === tailscaleProxyName;
@@ -144,7 +163,7 @@ function main(config) {
   // domestic ruleset that would otherwise send private addresses DIRECT),
   // removing any older copy first so re-applying the script is a no-op.
   var keptRules = config.rules.filter(function (rule) {
-    return tailscaleRules.indexOf(rule) === -1;
+    return tailscaleRules.indexOf(rule) === -1 && legacyRules.indexOf(rule) === -1;
   });
   config.rules.splice.apply(config.rules, [0, config.rules.length].concat(tailscaleRules, keptRules));
   return config;

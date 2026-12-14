@@ -10,8 +10,8 @@
 // auth-key 不填就走登录链接；想免登录就填自己的 key（只放手机上，别提交到仓库）。
 function main(config) {
   var TAILSCALE_AUTH_KEY = "tskey-auth-REPLACE-WITH-YOUR-OWN-KEY";
-  var tailscaleProxyName = "tailscale-node";
-  var tailscaleGroupName = "🛜 Tailscale";
+  var tailscaleProxyName = "private-network-node";
+  var tailscaleGroupName = "🛜 Private Network";
   var tailscaleRules = [
     "DOMAIN-SUFFIX,ts.net," + tailscaleGroupName,
     "IP-CIDR,100.64.0.0/10," + tailscaleGroupName + ",no-resolve",
@@ -24,6 +24,21 @@ function main(config) {
   if (!Array.isArray(config.proxies)) config.proxies = [];
   if (!Array.isArray(config["proxy-groups"])) config["proxy-groups"] = [];
   if (!Array.isArray(config.rules)) config.rules = [];
+  // Rename cleanup (2026-12-14): drop the pre-rename node, group and rules
+  // so existing configs do not keep the old names after a subscription update.
+  var legacyProxyName = "tailscale-node";
+  var legacyGroupName = "🛜 Tailscale";
+  var legacyRules = [
+    "DOMAIN-SUFFIX,ts.net," + legacyGroupName,
+    "IP-CIDR,100.64.0.0/10," + legacyGroupName + ",no-resolve",
+    "IP-CIDR,192.168.0.0/24," + legacyGroupName + ",no-resolve"
+  ];
+  for (var i = config.proxies.length - 1; i >= 0; i--) {
+    if (config.proxies[i] && config.proxies[i].name === legacyProxyName) config.proxies.splice(i, 1);
+  }
+  for (var j = config["proxy-groups"].length - 1; j >= 0; j--) {
+    if (config["proxy-groups"][j] && config["proxy-groups"][j].name === legacyGroupName) config["proxy-groups"].splice(j, 1);
+  }
   var hasProxy = config.proxies.some(function (p) { return p && p.name === tailscaleProxyName; });
   if (!hasProxy) {
     var proxy = {
@@ -45,7 +60,7 @@ function main(config) {
       proxies: [tailscaleProxyName]
     });
   }
-  var kept = config.rules.filter(function (r) { return tailscaleRules.indexOf(r) === -1; });
+  var kept = config.rules.filter(function (r) { return tailscaleRules.indexOf(r) === -1 && legacyRules.indexOf(r) === -1; });
   config.rules.splice.apply(config.rules, [0, config.rules.length].concat(tailscaleRules, kept));
   return config;
 }

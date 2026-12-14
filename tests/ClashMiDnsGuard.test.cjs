@@ -24,18 +24,18 @@ test("configures DNS capture and prepends the Tailscale group without touching o
   assert.equal(config.proxies, proxies);
   assert.equal(config["proxy-groups"], groups);
   assert.equal(config.rules, rules);
-  assert.equal(config.rules[0], "DOMAIN-SUFFIX,ts.net,🛜 Tailscale");
-  assert.equal(config.rules[1], "IP-CIDR,100.64.0.0/10,🛜 Tailscale,no-resolve");
-  assert.equal(config.rules[2], "IP-CIDR,192.168.0.0/24,🛜 Tailscale,no-resolve");
+  assert.equal(config.rules[0], "DOMAIN-SUFFIX,ts.net,🛜 Private Network");
+  assert.equal(config.rules[1], "IP-CIDR,100.64.0.0/10,🛜 Private Network,no-resolve");
+  assert.equal(config.rules[2], "IP-CIDR,192.168.0.0/24,🛜 Private Network,no-resolve");
   assert.equal(config.rules[3], "MATCH,Proxy");
-  const tailscaleProxy = config.proxies.find((proxy) => proxy.name === "tailscale-node");
+  const tailscaleProxy = config.proxies.find((proxy) => proxy.name === "private-network-node");
   assert.equal(tailscaleProxy.type, "tailscale");
   assert.equal(tailscaleProxy.udp, true);
   assert.equal(tailscaleProxy["accept-routes"], true);
   assert.equal("auth-key" in tailscaleProxy, false);
-  const tailscaleGroup = config["proxy-groups"].find((group) => group.name === "🛜 Tailscale");
+  const tailscaleGroup = config["proxy-groups"].find((group) => group.name === "🛜 Private Network");
   assert.equal(tailscaleGroup.type, "select");
-  assert.deepEqual(Array.from(tailscaleGroup.proxies), ["tailscale-node"]);
+  assert.deepEqual(Array.from(tailscaleGroup.proxies), ["private-network-node"]);
   assert.equal(config.dns.enable, true);
   assert.equal(config.dns["enhanced-mode"], "fake-ip");
   assert.equal(config.dns.listen, "127.0.0.1:1053");
@@ -59,13 +59,13 @@ test("adds the Tailscale node and group to an empty config without an auth-key",
   const config = {};
   main(config);
   assert.equal(config.proxies.length, 1);
-  assert.equal(config.proxies[0].name, "tailscale-node");
+  assert.equal(config.proxies[0].name, "private-network-node");
   assert.equal(config["proxy-groups"].length, 1);
-  assert.equal(config["proxy-groups"][0].name, "🛜 Tailscale");
+  assert.equal(config["proxy-groups"][0].name, "🛜 Private Network");
   assert.deepEqual(Array.from(config.rules), [
-    "DOMAIN-SUFFIX,ts.net,🛜 Tailscale",
-    "IP-CIDR,100.64.0.0/10,🛜 Tailscale,no-resolve",
-    "IP-CIDR,192.168.0.0/24,🛜 Tailscale,no-resolve"
+    "DOMAIN-SUFFIX,ts.net,🛜 Private Network",
+    "IP-CIDR,100.64.0.0/10,🛜 Private Network,no-resolve",
+    "IP-CIDR,192.168.0.0/24,🛜 Private Network,no-resolve"
   ]);
   assert.equal(JSON.stringify(config).includes("auth-key"), false);
   assert.equal(JSON.stringify(config).includes("tskey"), false);
@@ -82,4 +82,26 @@ test("works on a node-only subscription and is stable on repeat application", ()
 test("rejects non-object configurations", () => {
   assert.throws(() => main(null), { name: "TypeError" });
   assert.throws(() => main([]), { name: "TypeError" });
+});
+
+test("removes the pre-rename node, group and rules", () => {
+  const config = {
+    proxies: [{ name: "Node A", type: "ss" }, { name: "tailscale-node", type: "tailscale" }],
+    "proxy-groups": [
+      { name: "Proxy", type: "select", proxies: ["Node A"] },
+      { name: "🛜 Tailscale", type: "select", proxies: ["tailscale-node"] }
+    ],
+    rules: [
+      "DOMAIN-SUFFIX,ts.net,🛜 Tailscale",
+      "IP-CIDR,100.64.0.0/10,🛜 Tailscale,no-resolve",
+      "IP-CIDR,192.168.0.0/24,🛜 Tailscale,no-resolve",
+      "MATCH,Proxy"
+    ]
+  };
+  main(config);
+  assert.equal(config.proxies.some((proxy) => proxy.name === "tailscale-node"), false);
+  assert.equal(config["proxy-groups"].some((group) => group.name === "🛜 Tailscale"), false);
+  assert.equal(config["proxy-groups"].some((group) => group.name === "🛜 Private Network"), true);
+  assert.equal(config.rules.some((rule) => rule.includes("🛜 Tailscale")), false);
+  assert.equal(config.rules[3], "MATCH,Proxy");
 });
