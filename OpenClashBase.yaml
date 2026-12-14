@@ -61,6 +61,12 @@ dns:
     - "+.msftconnecttest.com"
     - +.market.xiaomi.com
     - localhost.ptlogin2.qq.com
+    # Tailscale control/DERP, MagicDNS and RustDesk signaling must keep
+    # real addresses; fake IPs break tailnet and remote-desktop setup.
+    - "+.ts.net"
+    - "+.tailscale.com"
+    - "+.tailscale.io"
+    - "+.rustdesk.com"
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
@@ -84,6 +90,15 @@ dns:
     "+.tiktok.com,+.tiktokv.com,+.tiktokcdn.com,+.musical.ly,+.byteoversea.com":
       - "https://1.1.1.1/dns-query#RULES"
       - "https://8.8.8.8/dns-query#RULES"
+    # MagicDNS names only resolve via Tailscale's own resolver.
+    "+.ts.net":
+      - 100.100.100.100
+    # Tailscale control/DERP and RustDesk signaling resolve domestically
+    # and connect DIRECT (see localnetwork.list), avoiding path tearing
+    # between proxied TCP and direct UDP hole punching.
+    "+.tailscale.com,+.tailscale.io,+.rustdesk.com":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
   proxy-server-nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query

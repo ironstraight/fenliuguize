@@ -55,6 +55,9 @@ DOMAIN-SUFFIX,phicomm.me
 DOMAIN-SUFFIX,router.ctc
 DOMAIN-SUFFIX,zte.home
 DOMAIN-SUFFIX,ts.net
+DOMAIN-SUFFIX,tailscale.com
+DOMAIN-SUFFIX,tailscale.io
+DOMAIN-SUFFIX,rustdesk.com
 DOMAIN-SUFFIX,plex.direct
 DOMAIN,localhost.sec.qq.com
 DOMAIN,localhost.ptlogin2.qq.com
