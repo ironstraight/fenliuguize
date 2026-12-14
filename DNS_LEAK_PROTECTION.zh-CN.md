@@ -218,4 +218,30 @@ ClashMi 上不需要再加这个：`ClashMiDnsGuard.js` 里已有同一份注入
 
 ClashMi 与官方 Clash 都是匿名拉这个链接，仓库设为 private 后链接会返回 404，脚本拉不到。这个脚本本身不含任何密钥，Auth Key 只放手机本地，所以公开仓库并不会泄露密钥。
 
-参考：[OpenClash 官方用户指南](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/SKILL.md)、[OpenClash 覆写模块操作说明](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/16-overwrite-module-format.md)、[ClashMi 官方 FAQ](https://github.com/KaringX/clashmi-docu/blob/main/guide/faq.md)、[Clash Verge Rev 官方文档](https://clash-verge-rev.github.io/)。
+## 八、桌面端只开 Clash 组网（Windows / Mac，2026-12-14）
+
+电脑上也可以只开 Clash、不用单独开 Tailscale 客户端：Mihomo 内核从 v1.19.25 起内置了 Tailscale 出站节点，第六、七节那份注入（节点 `private-network-node`、策略组 `🛜 Private Network`、三条规则）在桌面端同样生效。登录一次之后身份保存在本地，之后只开 Clash 就能访问家里内网和 tailnet 里的设备，少开一个程序。
+
+前提：
+
+- 客户端先更新到最新版。内核低于 v1.19.25 的没有这个节点类型，注入了也起不来（策略组里看不到 `🛜 Private Network`，先更新客户端）。
+- TUN 已开：Windows / Mac 用 Clash Verge 的按第三节（服务模式、虚拟网卡模式、DNS 劫持、严格路由、关 IPv6）；Mac 用 ClashMi 的按第二节。
+- 脚本已挂：Verge 是第三节的全局扩展脚本（`ClashMiDnsGuard.js` 全文粘贴，注入已经包含在里面，不用再加 `TailscaleOverride.js`）；Mac ClashMi 是第二节的核心覆写。
+
+步骤（Windows Clash Verge；Mac Verge 相同，少服务模式一步）：
+
+1. 更新 Clash Verge 到最新版，确认第三节的脚本和 TUN 都已就绪。
+2. 刷新一次订阅或重启内核，在策略组里确认出现 `🛜 Private Network`。
+3. 首次访问一个 `100.x` 地址、`192.168.0.x` 地址或 `机器名.<tailnet>.ts.net`，到 Verge 的日志里找 `login.tailscale.com/a/...` 登录链接，浏览器打开授权一次（日志级别必须是 `info`，否则看不到链接；tailnet 开了设备审批的话，还要到后台批准这个新设备）。
+4. 等约 10 秒再访问一次，能通即成功；到 Tailscale 后台确认多了一个设备（设备名默认取电脑主机名）。第一次连接是按需登录，超时一次重试即可，之后不用重复登录。
+5. 想免登录的，Auth Key 只能填在自己电脑本地粘贴的那份脚本里，别提交到仓库（和第六、七节同一条规矩）。
+
+Mac 用 ClashMi 的，步骤和第二节、第六节相同：挂 `ClashMiDnsGuard.js` 覆写、刷新订阅、确认 `🛜 Private Network` 出现、首次访问按日志链接授权。
+
+注意（和手机同一条硬边界）：
+
+- **只出站，进不来。** 电脑能主动连其他设备，但其他设备不能通过 Tailscale 连进这台电脑（用它的 tailnet 地址或 MagicDNS 名字连远程桌面、SSH 都不行），也不能广播子网路由或做出口节点。电脑在家时别人连它走 R3S 的子网路由、用局域网地址（`192.168.0.x`），不受影响；电脑带出门还要被连进来，就得开官方 Tailscale 客户端。
+- **别和官方客户端同时开。** 内置节点和官方客户端是两个独立的设备身份，同时开同一台电脑会变成两个节点，`100.64.0.0/10` 路由会打架。决定只开 Clash 的，把官方客户端退出或卸载；官方客户端以前登录过，对内置节点没有帮助，它要自己登录一次。
+- 回退：Verge 按第三节清空全局扩展脚本（DNS 防护会一起去掉）；只是临时不用组网的话，不访问内网地址即可，节点按需连接，不访问就不登录、不占连接。
+
+参考：[OpenClash 官方用户指南](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/SKILL.md)、[OpenClash 覆写模块操作说明](https://github.com/vernesong/OpenClash/blob/dev/.github/skills/openclash-user-guide/16-overwrite-module-format.md)、[ClashMi 官方 FAQ](https://github.com/KaringX/clashmi-docu/blob/main/guide/faq.md)、[Clash Verge Rev 官方文档](https://clash-verge-rev.github.io/)、[Mihomo Tailscale 出站文档](https://github.com/metacubex/meta-docs/blob/HEAD/docs/config/proxies/tailscale.en.md)。
