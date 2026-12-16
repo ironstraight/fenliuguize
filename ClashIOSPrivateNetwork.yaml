@@ -1,0 +1,16 @@
+# iOS Clash remote override: private-network node/group/rules (2026-12-17)
+# Add by URL in Clash override settings; no auth key stored here.
+proxies:
+  - name: private-network-node
+    type: tailscale
+    udp: true
+    accept-routes: true
+proxy-groups:
+  - name: 🛜 Private Network
+    type: select
+    proxies:
+      - private-network-node
+rules:
+  - DOMAIN-SUFFIX,ts.net,🛜 Private Network
+  - IP-CIDR,100.64.0.0/10,🛜 Private Network,no-resolve
+  - IP-CIDR,192.168.0.0/24,🛜 Private Network,no-resolve
