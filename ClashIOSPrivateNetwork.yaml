@@ -1,5 +1,3 @@
-# iOS Clash remote override: private-network node/group/rules (2026-12-17)
-# Add by URL in Clash override settings; no auth key stored here.
 proxies:
   - name: private-network-node
     type: tailscale
