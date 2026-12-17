@@ -103,6 +103,22 @@ dns:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
 
+# VPN Gate residential OpenVPN nodes (US/JP/SG), maintained in this repo.
+# Nodes churn (volunteer home lines); provider refreshes hourly, group health-check picks alive ones.
+# dialer-proxy chains every residential node through the Ethaitech fallback group (front proxy).
+proxy-providers:
+  residential:
+    type: http
+    url: https://raw.githubusercontent.com/ironstraight/fenliuguize/main/residential.yaml
+    interval: 3600
+    override:
+      dialer-proxy: Ethaitech-故转
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+      lazy: true
+
 proxies: ~
 proxy-groups: ~
 rules: ~
