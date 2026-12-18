@@ -103,16 +103,42 @@ dns:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
 
-# VPN Gate residential OpenVPN nodes (US/JP/SG), maintained in this repo.
-# Nodes churn (volunteer home lines); provider refreshes hourly, group health-check picks alive ones.
-# dialer-proxy chains every residential node through the US fallback group (front proxy).
+# VPN Gate residential OpenVPN nodes (US/JP/KR), maintained in this repo.
+# Nodes churn (volunteer home lines); providers refresh hourly, country
+# fallback groups pick the first alive node. One provider per country so
+# each chains through its own region fallback group (front proxy).
 proxy-providers:
-  residential:
+  residential-us:
     type: http
     url: https://raw.githubusercontent.com/ironstraight/fenliuguize/main/residential.yaml
     interval: 3600
+    filter: "住宅US"
     override:
       dialer-proxy: 美国-故转
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+      lazy: true
+  residential-jp:
+    type: http
+    url: https://raw.githubusercontent.com/ironstraight/fenliuguize/main/residential.yaml
+    interval: 3600
+    filter: "住宅JP"
+    override:
+      dialer-proxy: 日本-故转
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+      lazy: true
+  residential-kr:
+    type: http
+    url: https://raw.githubusercontent.com/ironstraight/fenliuguize/main/residential.yaml
+    interval: 3600
+    filter: "住宅KR"
+    override:
+      dialer-proxy: 韩国-故转
     health-check:
       enable: true
       url: https://www.gstatic.com/generate_204
