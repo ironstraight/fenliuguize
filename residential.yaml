@@ -1,6 +1,6 @@
 # VPN Gate residential OpenVPN nodes (US/JP/KR/HK/SG/TW), generated 2026-12-18
 # Source: vpngate.net API. Nodes are volunteer home lines; they churn.
-# Picked: US=6/2(retained 6) JP=12/42(retained 12) KR=12/36(retained 12) HK=0/0(retained 0) SG=0/0(retained 0) TW=1/1(retained 0) (picked/available). Watch: {}.
+# Picked: US=6/2(retained 6) JP=12/42(retained 12) KR=12/36(retained 12) HK=0/0(retained 0) SG=0/0(retained 0) TW=1/1(retained 1) (picked/available). Watch: {}.
 # Selection: TCP first, effective speed = Mbps/(1+sessions/30) desc; previous nodes retained <=24h unseen.
 # Chain front (dialer-proxy) is set per country by provider override in OpenClashBase.yaml.
 proxies:
@@ -93,7 +93,7 @@ proxies:
     udp: true
     remote-dns-resolve: true
     dns: [1.1.1.1]
-  # US 64.44.31.151 sess=107 speed=570Mbps score=864107
+  # US 64.44.31.151 sess=119 speed=570Mbps score=852388
   - name: "🇺🇸 住宅US-02"
     type: openvpn
     server: 64.44.31.151
@@ -627,7 +627,7 @@ proxies:
     udp: false
     remote-dns-resolve: true
     dns: [1.1.1.1]
-  # JP 219.62.40.77 sess=92 speed=2353Mbps score=871203
+  # JP 219.62.40.77 sess=93 speed=2353Mbps score=871840
   - name: "🇯🇵 住宅JP-02"
     type: openvpn
     server: 219.62.40.77
@@ -2585,7 +2585,7 @@ proxies:
     udp: false
     remote-dns-resolve: true
     dns: [1.1.1.1]
-  # KR 222.113.226.238 sess=81 speed=771Mbps score=801324
+  # KR 222.113.226.238 sess=79 speed=771Mbps score=800014
   - name: "🇰🇷 住宅KR-12"
     type: openvpn
     server: 222.113.226.238
