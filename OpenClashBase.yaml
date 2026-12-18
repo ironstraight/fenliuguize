@@ -5,6 +5,8 @@ bind-address: "*"
 ipv6: false
 mode: rule
 log-level: info
+unified-delay: true
+tcp-concurrent: true
 external-controller: 127.0.0.1:9090
 
 profile:
@@ -105,79 +107,80 @@ dns:
 
 # VPN Gate residential OpenVPN nodes (US/JP/KR/HK/SG/TW), maintained in this repo.
 # HK/SG/TW pools are small/intermittent; groups are pre-built, nodes auto-appear.
-# Nodes churn (volunteer home lines); providers refresh hourly, country
-# fallback groups pick the first alive node. One provider per country so
+# Nodes churn (volunteer home lines); providers refresh every 4 hours,
+# country fallback groups pick the first alive node. Provider health-check
+# is off: pool/outer fallback groups already probe the same nodes. One provider per country so
 # each chains through its own region fallback group (front proxy).
 proxy-providers:
   residential-us:
     type: http
     url: https://raw.githubusercontent.com/ironstraight/fenliuguize/main/residential.yaml
-    interval: 3600
+    interval: 14400
     filter: "住宅US"
     override:
       dialer-proxy: 🇺🇸 美国-故转
     health-check:
-      enable: true
+      enable: false
       url: https://www.gstatic.com/generate_204
       interval: 300
       lazy: true
   residential-jp:
     type: http
     url: https://raw.githubusercontent.com/ironstraight/fenliuguize/main/residential.yaml
-    interval: 3600
+    interval: 14400
     filter: "住宅JP"
     override:
       dialer-proxy: 🇯🇵 日本-故转
     health-check:
-      enable: true
+      enable: false
       url: https://www.gstatic.com/generate_204
       interval: 300
       lazy: true
   residential-kr:
     type: http
     url: https://raw.githubusercontent.com/ironstraight/fenliuguize/main/residential.yaml
-    interval: 3600
+    interval: 14400
     filter: "住宅KR"
     override:
       dialer-proxy: 🇰🇷 韩国-故转
     health-check:
-      enable: true
+      enable: false
       url: https://www.gstatic.com/generate_204
       interval: 300
       lazy: true
   residential-hk:
     type: http
     url: https://raw.githubusercontent.com/ironstraight/fenliuguize/main/residential.yaml
-    interval: 3600
+    interval: 14400
     filter: "住宅HK"
     override:
       dialer-proxy: 🇭🇰 香港-故转
     health-check:
-      enable: true
+      enable: false
       url: https://www.gstatic.com/generate_204
       interval: 300
       lazy: true
   residential-sg:
     type: http
     url: https://raw.githubusercontent.com/ironstraight/fenliuguize/main/residential.yaml
-    interval: 3600
+    interval: 14400
     filter: "住宅SG"
     override:
       dialer-proxy: 🇸🇬 新加坡-故转
     health-check:
-      enable: true
+      enable: false
       url: https://www.gstatic.com/generate_204
       interval: 300
       lazy: true
   residential-tw:
     type: http
     url: https://raw.githubusercontent.com/ironstraight/fenliuguize/main/residential.yaml
-    interval: 3600
+    interval: 14400
     filter: "住宅TW"
     override:
       dialer-proxy: 🇨🇳 台湾-故转
     health-check:
-      enable: true
+      enable: false
       url: https://www.gstatic.com/generate_204
       interval: 300
       lazy: true
