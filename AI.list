@@ -112,6 +112,7 @@ DOMAIN,openaicom.imgix.net
 DOMAIN,openaicomproductionae4b.blob.core.windows.net
 DOMAIN,production-openaicom-storage.azureedge.net
 DOMAIN,browser-intake-datadoghq.com
+DOMAIN-SUFFIX,searchgpt.com
 
 # --- Anthropic / Claude ---
 DOMAIN-SUFFIX,clau.de
