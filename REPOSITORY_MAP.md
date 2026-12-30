@@ -10,6 +10,7 @@ This file is the authoritative publication map. All paths are relative to the `f
 | `allsub/` | AllSub Cloudflare Workers subscription aggregator | `https://github.com/yiloveM/allsub.git` | `yiloveM` | `main` | The only current project that requires the `yiloveM` account |
 | `asub/` | Astrowave SUB Cloudflare Workers subscription aggregator | `https://github.com/ironstraight/asub.git` | `ironstraight` | `main` | Owns its three local Water-theme images |
 | `EthanSub/` | Ethan SUB Cloudflare Workers subscription aggregator | `https://github.com/ironstraight/EthanSub.git` | `ironstraight` | `main` | Current custom domain is `https://ebr.arkalpool.eu.org/`; that domain is not a Git remote |
+| `residential/` | VPN Gate residential IP pool code and governance (generates root `residential.yaml`) | Same parent repository `https://github.com/ironstraight/fenliuguize.git` | `ironstraight` | `main` | Not a child project; runtime state/inventory stay out of Git; daemon pre-authorized to push only `residential.yaml` |
 
 ## Workspace structure
 

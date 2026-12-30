@@ -324,3 +324,9 @@ At the start of every task, read the current baseline and latest entries in `PRO
 - Whether a new child project was detected; if so, its registration files, mapping, and parity group.
 
 Records must be evidence-based. Never guess and never include passwords, tokens, subscription URLs, KV contents, or other sensitive data.
+
+## Residential IP pool (VPN Gate)
+
+`residential/` contains the complete code and governance for the VPN Gate residential pool that generates root `residential.yaml`: `daemon.py` (30-minute mass sampling; generation+push+readback at 03:01/11:01/19:01 Asia/Shanghai), `sample_pool.py` (relaxed entry, 7-30 day inventory, rare HK/SG/TW retained 30 days), `gen_residential.py` (six designated-country pools US/JP/KR/HK/SG/TW with premium residency and the US exception, plus the non-six supplementary pool named "<flag> 住宅其他-<CC>-<nn>"). Read `residential/README.zh-CN.md` before touching it; it is the takeover document and records every owner-set rule (caps, premium thresholds, US miss cap 10, mass-sampling retention, Taiwan flag, no Usque, no paid-proxy credentials in this public repo).
+
+Pre-authorized automation scope: the daemon may push only `residential.yaml` on its 8-hour cadence through the whitelisted helper (daily `backup/*` snapshot, keep 5, abort push if backup fails). Every other file, including `OpenClashBase.yaml` provider/group changes and `GoodrulesWithFallback.ini` residential groups, requires diff + owner approval. Runtime state (`state.json`, `pool_inventory.json`, heartbeat/logs) stays out of Git and rebuilds on a new device as documented. Credentials never enter the repository; the helper path comes from `FENLIUGUIZE_HELPER`.

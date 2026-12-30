@@ -181,6 +181,15 @@ proxy-providers:
       dialer-proxy: 🇨🇳 台湾-故转
     health-check:
       enable: false
+  residential-other:
+    type: http
+    url: https://raw.githubusercontent.com/ironstraight/fenliuguize/main/residential.yaml
+    interval: 14400
+    filter: "住宅其他"
+    override:
+      dialer-proxy: 🧩 其他-故转
+    health-check:
+      enable: false
       url: https://www.gstatic.com/generate_204
       interval: 300
       lazy: true
